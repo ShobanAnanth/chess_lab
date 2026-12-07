@@ -3,6 +3,8 @@
 #include "RookPiece.hh"
 #include "BishopPiece.hh"
 #include "KingPiece.hh"
+#include "KnightPiece.hh"
+#include "QueenPiece.hh"
 
 using Student::ChessBoard;
 
@@ -13,10 +15,8 @@ ChessBoard::ChessBoard(int numRow, int numCol)
       numCols(numCol),
       board(numRow, std::vector<ChessPiece *>(numCol, nullptr))
 {
-  
+
     
-
-
 }
 
 ChessBoard::~ChessBoard()
@@ -59,6 +59,14 @@ void ChessBoard::createChessPiece(Color col, Type ty, int startRow, int startCol
             board[startRow][startColumn] =
                 new Student::KingPiece(*this, col, startRow, startColumn);
             break;
+        case Type::Knight:
+            board[startRow][startColumn] =
+                new Student::KnightPiece(*this, col, startRow, startColumn);
+            break;
+        case Type::Queen:
+            board[startRow][startColumn] =
+                new Student::QueenPiece(*this, col, startRow, startColumn);
+            break;
     }
 }
 
@@ -90,6 +98,13 @@ bool ChessBoard::movePiece(int fromRow, int fromColumn, int toRow, int toColumn)
     board[fromRow][fromColumn] = nullptr;
 
     piece->setPosition(toRow, toColumn);
+
+    if (piece->getType() == Pawn) {
+        Color color = piece->getColor();
+        if ((color == White && toRow == 0) || (color == Black && toRow == numRows - 1)) {
+            createChessPiece(color, Queen, toRow, toColumn);
+        }
+    }
 
     // switch turns
     if (turn == White) {
